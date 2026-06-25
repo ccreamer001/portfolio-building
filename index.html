@@ -5,19 +5,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Professional Web Portfolio</title>
     <style>
+        /* Base Light Mode Colors */
         body {
             font-family: Arial, sans-serif;
             line-height: 1.6;
             margin: 0;
             padding: 0;
             color: #333;
+            background-color: #fff;
+            transition: background-color 0.3s, color 0.3s;
         }
+        
+        /* Dark Mode Theme Modification Styles */
+        body.dark-mode {
+            background-color: #121212;
+            color: #f4f4f4;
+        }
+        body.dark-mode section {
+            border-bottom-color: #333;
+        }
+        body.dark-mode .project-card, 
+        body.dark-mode .featured-container {
+            border-color: #444;
+            background-color: #1e1e1e;
+        }
+
         header {
             background: #2c3e50;
             color: #fff;
             padding: 1rem 2rem;
             text-align: center;
+            position: relative;
         }
+        
+        /* Dark Mode Switch Design Layout */
+        .theme-switch-wrapper {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
         nav ul {
             list-style: none;
             padding: 0;
@@ -53,6 +84,15 @@
             text-align: center;
             border-radius: 5px;
         }
+        
+        /* New Styles for Featured Content Container Box */
+        .featured-container {
+            border: 1px solid #ccc;
+            padding: 1.2rem;
+            margin-top: 1rem;
+            border-radius: 5px;
+        }
+
         form {
             display: flex;
             flex-direction: column;
@@ -80,11 +120,16 @@
 
     <header>
         <h1 id="welcome-message">Welcome to My Portfolio</h1>
+        <div class="theme-switch-wrapper">
+            <label for="dark-mode-toggle">Dark Mode</label>
+            <input type="checkbox" id="dark-mode-toggle">
+        </div>
     </header>
 
     <nav>
         <ul>
             <li><a href="#about">About</a></li>
+            <li><a href="#featured">Featured</a></li>
             <li><a href="#projects">Projects</a></li>
             <li><a href="#contact">Contact</a></li>
         </ul>
@@ -94,6 +139,29 @@
         <h2>About Me</h2>
         <p>Hello! Welcome to my professional portfolio. I am an aspiring software development and networking professional focused on building clean, interactive, and data-driven applications.</p>
         <p>I enjoy exploring full-stack capabilities, optimization, and creating smooth user experiences.</p>
+        
+        <h3>Skills & Technologies</h3>
+        <ul id="skills-list"></ul>
+    </section>
+
+    <section id="featured">
+        <h2>Featured Content</h2>
+        
+        <div id="university-resources" class="featured-container">
+            <h3>University Resources</h3>
+            <p>Access program materials, academic expectations, and programmatic overviews directly from the campus platform portal:</p>
+            <p><a href="https://www.ecpi.edu" target="_blank" style="color: #1abc9c; font-weight: bold;">ECPI Program Home Page &rarr;</a></p>
+        </div>
+
+        <div id="personal-projects" class="featured-container">
+            <h3>Personal Projects</h3>
+            <p>Explore production files, utility assets, and baseline platform configurations hosted on my source profiles:</p>
+            <p>
+                <a href="https://github.com" target="_blank">
+                    <img src="https://images.unsplash.com/photo-1618401471353-b98aedd07871?auto=format&fit=crop&w=180&h=60&q=80" alt="GitHub Logo Placeholder Graphic">
+                </a>
+            </p>
+        </div>
     </section>
 
     <section id="projects">
@@ -123,7 +191,7 @@
 
     <section id="contact">
         <h2>Contact Me</h2>
-        <form action="#" method="POST">
+        <form id="contact-form" action="#" method="POST">
             <label for="name">Name:</label>
             <input type="text" id="name" name="senderName" placeholder="Your Name" required>
 
@@ -136,7 +204,7 @@
             <label for="message">Message:</label>
             <textarea id="message" name="message" rows="5" placeholder="Write your message here..." required></textarea>
 
-            <button type="submit">Submit</button>
+            <button type="submit" id="submit-btn">Submit</button>
         </form>
     </section>
 
@@ -144,6 +212,9 @@
         // Wait for the DOM content to fully load before running the script
         document.addEventListener('DOMContentLoaded', () => {
             
+            // -----------------------------------------------------------------
+            // REQUIREMENT 1: USER PROMPT GREETING IMPLEMENTATION
+            // -----------------------------------------------------------------
             // Prompt the visitor for their name
             const userName = prompt("Please enter your name to personalize your experience:");
             
@@ -155,6 +226,74 @@
                 // Dynamically update the text content to greet the user
                 welcomeHeading.textContent = `Welcome, ${userName.trim()}! Explore My Portfolio`;
             }
+
+            // -----------------------------------------------------------------
+            // REQUIREMENT 2: CONDITIONAL LOGIC (FEATURED CONTENT BLOCKS)
+            // -----------------------------------------------------------------
+            // Count total project card instances inside the gallery block
+            const projectCount = document.querySelectorAll('.project-gallery .project-card').length;
+            const universityDiv = document.getElementById('university-resources');
+            const personalDiv = document.getElementById('personal-projects');
+
+            // Evaluate if total projects count sits below threshold constraints
+            if (projectCount < 3) {
+                // Display both container resources if total repositories list counts lower than 3
+                universityDiv.style.display = "block";
+                personalDiv.style.display = "block";
+            } else {
+                // Otherwise present personal configuration assets and drop out academic links
+                personalDiv.style.display = "block";
+                universityDiv.style.display = "none";
+            }
+
+            // -----------------------------------------------------------------
+            // REQUIREMENT 3: SKILLS ELEMENT LOOPING INJECTION
+            // -----------------------------------------------------------------
+            // Define skill stack values array mapping core platform knowledge
+            const skillsArray = ["HTML", "CSS", "JavaScript", "Linux Administration", "Git & GitHub"];
+            const skillsTargetList = document.getElementById('skills-list');
+
+            // Loop step arrays mapping element definitions onto list items iteratively
+            skillsArray.forEach(skillText => {
+                const newListItem = document.createElement('li');
+                newListItem.textContent = skillText;
+                skillsTargetList.appendChild(newListItem);
+            });
+
+            // -----------------------------------------------------------------
+            // REQUIREMENT 4: DARK MODE SWITCH SLIDER TOGGLE
+            // -----------------------------------------------------------------
+            const themeCheckbox = document.getElementById('dark-mode-toggle');
+            
+            // Listen for checkbox evaluation state changes to run the switch handler
+            themeCheckbox.addEventListener('change', () => {
+                // Modify base structural node property tags cleanly using toggle flags
+                document.body.classList.toggle('dark-mode');
+            });
+
+            // -----------------------------------------------------------------
+            // REQUIREMENT 5: FORM SUBMISSION INTERACTION INTERCEPT
+            // -----------------------------------------------------------------
+            const contactFormElement = document.getElementById('contact-form');
+            const formSubmitButton = document.getElementById('submit-btn');
+
+            // Hook input verification alerts directly to mouse click event streams
+            formSubmitButton.addEventListener('click', (event) => {
+                // Validate if field criteria tags conform before firing alert logic
+                if (contactFormElement.checkValidity()) {
+                    // Prevent form tracking methods from shifting windows or updating documents
+                    event.preventDefault();
+                    
+                    // Capture active variable tags from input fields natively
+                    const senderValueName = document.getElementById('name').value;
+                    
+                    // Fire custom UI alert modal back tracking the target feedback signature
+                    alert(`Thank you, ${senderValueName}, your message has been sent!`);
+                    
+                    // Reset field values to clear the form fields out
+                    contactFormElement.reset();
+                }
+            });
         });
     </script>
 

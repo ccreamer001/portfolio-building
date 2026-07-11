@@ -114,9 +114,41 @@
         button:hover {
             background: #1abc9c;
         }
+
+        /* Dynamically Injected Element Styles */
+        .system-notification {
+            background-color: #e67e22;
+            color: white;
+            text-align: center;
+            padding: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: bold;
+            display: none; /* Controlled via JS delay function */
+        }
+        
+        /* Status Message Box For Form Submissions */
+        #form-status {
+            margin-top: 1rem;
+            font-weight: bold;
+            padding: 0.6rem;
+            border-radius: 4px;
+            max-width: 400px;
+            display: none;
+        }
+        .status-sending {
+            background-color: #3498db;
+            color: white;
+        }
+        .status-success {
+            background-color: #2ecc71;
+            color: white;
+        }
     </style>
 </head>
 <body>
+
+    <!-- Container element for the dynamic system notice text stream -->
+    <div id="notification-banner" class="system-notification"></div>
 
     <header>
         <h1 id="welcome-message">Welcome to My Portfolio</h1>
@@ -136,7 +168,8 @@
     </nav>
 
     <section id="about">
-        <h2>About Me</h2>
+        <!-- Giving this element an explicit ID tag to modify with JS safely -->
+        <h2 id="about-title">About Me</h2>
         <p>Hello! Welcome to my professional portfolio. I am an aspiring software development and networking professional focused on building clean, interactive, and data-driven applications.</p>
         <p>I enjoy exploring full-stack capabilities, optimization, and creating smooth user experiences.</p>
         
@@ -158,7 +191,7 @@
             <p>Explore production files, utility assets, and baseline platform configurations hosted on my source profiles:</p>
             <p>
                 <a href="https://github.com" target="_blank">
-            <img src="https://cdnjs.cloudflare.com/ajax/libs/octicons/8.5.0/download/mark-github.svg" alt="GitHub Logo" style="width: 50px; height: auto;">
+                    <img src="https://cdnjs.cloudflare.com/ajax/libs/octicons/8.5.0/download/mark-github.svg" alt="GitHub Logo" style="width: 50px; height: auto;">
                 </a>
             </p>
         </div>
@@ -206,6 +239,9 @@
 
             <button type="submit" id="submit-btn">Submit</button>
         </form>
+
+        <!-- Element container target to dump loading & completion notifications dynamically -->
+        <div id="form-status"></div>
     </section>
 
     <script>
@@ -215,33 +251,23 @@
             // -----------------------------------------------------------------
             // REQUIREMENT 1: USER PROMPT GREETING IMPLEMENTATION
             // -----------------------------------------------------------------
-            // Prompt the visitor for their name
             const userName = prompt("Please enter your name to personalize your experience:");
-            
-            // Check if the user entered a name and didn't hit cancel or leave it blank
             if (userName && userName.trim() !== "") {
-                // Select the welcome heading element by its ID
                 const welcomeHeading = document.getElementById('welcome-message');
-                
-                // Dynamically update the text content to greet the user
                 welcomeHeading.textContent = `Welcome, ${userName.trim()}! Explore My Portfolio`;
             }
 
             // -----------------------------------------------------------------
             // REQUIREMENT 2: CONDITIONAL LOGIC (FEATURED CONTENT BLOCKS)
             // -----------------------------------------------------------------
-            // Count total project card instances inside the gallery block
             const projectCount = document.querySelectorAll('.project-gallery .project-card').length;
             const universityDiv = document.getElementById('university-resources');
             const personalDiv = document.getElementById('personal-projects');
 
-            // Evaluate if total projects count sits below threshold constraints
             if (projectCount < 3) {
-                // Display both container resources if total repositories list counts lower than 3
                 universityDiv.style.display = "block";
                 personalDiv.style.display = "block";
             } else {
-                // Otherwise present personal configuration assets and drop out academic links
                 personalDiv.style.display = "block";
                 universityDiv.style.display = "none";
             }
@@ -249,11 +275,9 @@
             // -----------------------------------------------------------------
             // REQUIREMENT 3: SKILLS ELEMENT LOOPING INJECTION
             // -----------------------------------------------------------------
-            // Define skill stack values array mapping core platform knowledge
             const skillsArray = ["HTML", "CSS", "JavaScript", "Linux Administration", "Git & GitHub"];
             const skillsTargetList = document.getElementById('skills-list');
 
-            // Loop step arrays mapping element definitions onto list items iteratively
             skillsArray.forEach(skillText => {
                 const newListItem = document.createElement('li');
                 newListItem.textContent = skillText;
@@ -264,34 +288,72 @@
             // REQUIREMENT 4: DARK MODE SWITCH SLIDER TOGGLE
             // -----------------------------------------------------------------
             const themeCheckbox = document.getElementById('dark-mode-toggle');
-            
-            // Listen for checkbox evaluation state changes to run the switch handler
             themeCheckbox.addEventListener('change', () => {
-                // Modify base structural node property tags cleanly using toggle flags
                 document.body.classList.toggle('dark-mode');
             });
 
-            // -----------------------------------------------------------------
-            // REQUIREMENT 5: FORM SUBMISSION INTERACTION INTERCEPT
-            // -----------------------------------------------------------------
+
+            // =================================================================
+            // NEW STEP REQ 1: DYNAMICALLY ADD A NEW ELEMENT WITH A DELAY
+            // =================================================================
+            // Setup a timed presentation delay for a notification bar banner
+            setTimeout(() => {
+                const notificationBar = document.getElementById('notification-banner');
+                
+                // Construct text nodes inside our empty container tag dynamically
+                notificationBar.innerHTML = "💡 <em>System Notification:</em> New full-stack project builds are actively deploying via Git Hooks.";
+                notificationBar.style.display = "block";
+            }, 2000); // Renders automatically after a clean 2-second site load delay
+
+
+            // =================================================================
+            // NEW STEP REQ 2: REFERENCE AND MODIFY EXISTING ELEMENTS WITH SELECTORS
+            // =================================================================
+            // Target Modification 1: Alter layout style rules of an element using getElementById
+            const mainAboutHeading = document.getElementById('about-title');
+            mainAboutHeading.style.borderLeft = "4px solid #1abc9c";
+            mainAboutHeading.style.paddingLeft = "8px";
+
+            // Target Modification 2: Fine-tune presentation variables using querySelector
+            const projectSectionHeading = document.querySelector('#projects h2');
+            projectSectionHeading.style.letterSpacing = "1.5px";
+            projectSectionHeading.style.color = "#2c3e50";
+
+
+            // =================================================================
+            // NEW STEP REQ 3: TIMED CONFIRMATION FOR FORM SUBMISSIONS
+            // =================================================================
             const contactFormElement = document.getElementById('contact-form');
             const formSubmitButton = document.getElementById('submit-btn');
+            const statusMessageContainer = document.getElementById('form-status');
 
-            // Hook input verification alerts directly to mouse click event streams
             formSubmitButton.addEventListener('click', (event) => {
-                // Validate if field criteria tags conform before firing alert logic
+                // Check if basic HTML validation patterns are filled out correctly first
                 if (contactFormElement.checkValidity()) {
-                    // Prevent form tracking methods from shifting windows or updating documents
+                    // Halt index refresh patterns and standard page reloads
                     event.preventDefault();
                     
-                    // Capture active variable tags from input fields natively
-                    const senderValueName = document.getElementById('name').value;
+                    // Pull input fields dynamically to customize response feedback signatures
+                    const userInputName = document.getElementById('name').value;
                     
-                    // Fire custom UI alert modal back tracking the target feedback signature
-                    alert(`Thank you, ${senderValueName}, your message has been sent!`);
-                    
-                    // Reset field values to clear the form fields out
-                    contactFormElement.reset();
+                    // Lock input actions to avoid click duplicates while executing loops
+                    formSubmitButton.disabled = true;
+
+                    // Display the dynamic status message with a temporary sending state
+                    statusMessageContainer.style.display = "block";
+                    statusMessageContainer.className = "status-sending";
+                    statusMessageContainer.textContent = "⏳ Sending message... please wait.";
+
+                    // Queue the confirmation trigger loop using a setTimeout delay process
+                    setTimeout(() => {
+                        // Swap loading text with the final completion message text
+                        statusMessageContainer.className = "status-success";
+                        statusMessageContainer.textContent = `✔ Message sent successfully! Thank you, ${userInputName}.`;
+                        
+                        // Wipe values from field inputs and unlock the submission buttons
+                        contactFormElement.reset();
+                        formSubmitButton.disabled = false;
+                    }, 2500); // 2.5 second delay provides a fantastic user experience visual
                 }
             });
         });

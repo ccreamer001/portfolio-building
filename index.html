@@ -85,7 +85,7 @@
             border-radius: 5px;
         }
         
-        /* New Styles for Featured Content Container Box */
+        /* Featured Content Container Box */
         .featured-container {
             border: 1px solid #ccc;
             padding: 1.2rem;
@@ -110,6 +110,7 @@
             color: white;
             border: none;
             cursor: pointer;
+            position: relative; /* Setup positioning element foundation for tooltip alignment */
         }
         button:hover {
             background: #1abc9c;
@@ -123,7 +124,7 @@
             padding: 0.5rem;
             font-size: 0.9rem;
             font-weight: bold;
-            display: none; /* Controlled via JS delay function */
+            display: none; 
         }
         
         /* Status Message Box For Form Submissions */
@@ -143,11 +144,111 @@
             background-color: #2ecc71;
             color: white;
         }
+
+        /* NEW CUSTOM WELCOME MODAL OVERLAY STYLES */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6); /* Translucent dim background drop */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000; /* Positions window strictly above every layout row asset */
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-box {
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            color: #333;
+        }
+        body.dark-mode .modal-box {
+            background-color: #1e1e1e;
+            color: #f4f4f4;
+            border: 1px solid #444;
+        }
+        .modal-close-btn {
+            background-color: #e74c3c;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 1rem;
+            width: auto;
+            display: inline-block;
+        }
+        .modal-close-btn:hover {
+            background-color: #c0392b;
+        }
+
+        /* NEW BUTTON TOOLTIP LAYOUT DESIGN STYLES */
+        .tooltip-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+            max-width: 400px;
+        }
+        .custom-tooltip {
+            position: absolute;
+            bottom: 125%; /* Positions box neatly directly floating above buttons layout area */
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease;
+            pointer-events: none; /* Stops tooltips from blocking cursor interactions */
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+        /* Triangle indicator arrow for custom tooltip */
+        .custom-tooltip::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 5px;
+            border-style: solid;
+            border-color: #333 transparent transparent transparent;
+        }
+        .tooltip-wrapper:hover .custom-tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
     </style>
 </head>
 <body>
 
-    <!-- Container element for the dynamic system notice text stream -->
+    <!-- CUSTOM MODAL COMPONENT CONTAINER -->
+    <div id="welcome-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h2>Welcome to My Portfolio!</h2>
+            <p>Please note: This page is currently a work in progress as new core technical features are being deployed.</p>
+            <button id="close-modal-btn" class="modal-close-btn">Close</button>
+        </div>
+    </div>
+
     <div id="notification-banner" class="system-notification"></div>
 
     <header>
@@ -168,7 +269,6 @@
     </nav>
 
     <section id="about">
-        <!-- Giving this element an explicit ID tag to modify with JS safely -->
         <h2 id="about-title">About Me</h2>
         <p>Hello! Welcome to my professional portfolio. I am an aspiring software development and networking professional focused on building clean, interactive, and data-driven applications.</p>
         <p>I enjoy exploring full-stack capabilities, optimization, and creating smooth user experiences.</p>
@@ -237,28 +337,59 @@
             <label for="message">Message:</label>
             <textarea id="message" name="message" rows="5" placeholder="Write your message here..." required></textarea>
 
-            <button type="submit" id="submit-btn">Submit</button>
+            <!-- Wrap the button inside a tooltip element block shell -->
+            <div class="tooltip-wrapper">
+                <span class="custom-tooltip">Click to send your message!</span>
+                <button type="submit" id="submit-btn">Submit</button>
+            </div>
         </form>
 
-        <!-- Element container target to dump loading & completion notifications dynamically -->
         <div id="form-status"></div>
     </section>
 
     <script>
-        // Wait for the DOM content to fully load before running the script
         document.addEventListener('DOMContentLoaded', () => {
             
-            // -----------------------------------------------------------------
-            // REQUIREMENT 1: USER PROMPT GREETING IMPLEMENTATION
-            // -----------------------------------------------------------------
-            const userName = prompt("Please enter your name to personalize your experience:");
-            if (userName && userName.trim() !== "") {
-                const welcomeHeading = document.getElementById('welcome-message');
-                welcomeHeading.textContent = `Welcome, ${userName.trim()}! Explore My Portfolio`;
+            // =================================================================
+            // NEW REQ: CUSTOM MODAL TRIGGERS (REPLACED THE OLD PROMPT ACTION)
+            // =================================================================
+            const welcomeModal = document.getElementById('welcome-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+
+            // Force visibility configuration tags immediately when document rendering completes
+            welcomeModal.classList.add('active');
+
+            // Set event handler loop to shut down modal drawers upon clicking buttons
+            closeModalBtn.addEventListener('click', () => {
+                welcomeModal.classList.remove('active');
+            });
+
+            // =================================================================
+            // NEW REQ: PERSIST DARK MODE SELECTIONS (LOCALSTORAGE)
+            // =================================================================
+            const themeCheckbox = document.getElementById('dark-mode-toggle');
+            
+            // Step A: Evaluate on loading sequence loops if a previous flag exists in persistent cache layers
+            const savedThemePreference = localStorage.getItem('portfolioDarkMode');
+            
+            if (savedThemePreference === 'enabled') {
+                document.body.classList.add('dark-mode');
+                themeCheckbox.checked = true; // Assures visual input sliders represent active status structures
             }
 
+            // Step B: Set operational handler monitors tracking toggle state mutations
+            themeCheckbox.addEventListener('change', () => {
+                if (themeCheckbox.checked) {
+                    document.body.classList.add('dark-mode');
+                    localStorage.setItem('portfolioDarkMode', 'enabled'); // Write preference flag cache keys
+                } else {
+                    document.body.classList.remove('dark-mode');
+                    localStorage.setItem('portfolioDarkMode', 'disabled');
+                }
+            });
+
             // -----------------------------------------------------------------
-            // REQUIREMENT 2: CONDITIONAL LOGIC (FEATURED CONTENT BLOCKS)
+            // PRIOR REQUIREMENT: CONDITIONAL LOGIC (FEATURED CONTENT BLOCKS)
             // -----------------------------------------------------------------
             const projectCount = document.querySelectorAll('.project-gallery .project-card').length;
             const universityDiv = document.getElementById('university-resources');
@@ -273,7 +404,7 @@
             }
 
             // -----------------------------------------------------------------
-            // REQUIREMENT 3: SKILLS ELEMENT LOOPING INJECTION
+            // PRIOR REQUIREMENT: SKILLS ELEMENT LOOPING INJECTION
             // -----------------------------------------------------------------
             const skillsArray = ["HTML", "CSS", "JavaScript", "Linux Administration", "Git & GitHub"];
             const skillsTargetList = document.getElementById('skills-list');
@@ -285,75 +416,50 @@
             });
 
             // -----------------------------------------------------------------
-            // REQUIREMENT 4: DARK MODE SWITCH SLIDER TOGGLE
+            // PRIOR REQUIREMENT: DYNAMIC ELEMENT GENERATION (BANNER NOTICE)
             // -----------------------------------------------------------------
-            const themeCheckbox = document.getElementById('dark-mode-toggle');
-            themeCheckbox.addEventListener('change', () => {
-                document.body.classList.toggle('dark-mode');
-            });
-
-
-            // =================================================================
-            // NEW STEP REQ 1: DYNAMICALLY ADD A NEW ELEMENT WITH A DELAY
-            // =================================================================
-            // Setup a timed presentation delay for a notification bar banner
             setTimeout(() => {
                 const notificationBar = document.getElementById('notification-banner');
-                
-                // Construct text nodes inside our empty container tag dynamically
                 notificationBar.innerHTML = "💡 <em>System Notification:</em> New full-stack project builds are actively deploying via Git Hooks.";
                 notificationBar.style.display = "block";
-            }, 2000); // Renders automatically after a clean 2-second site load delay
+            }, 2000); 
 
-
-            // =================================================================
-            // NEW STEP REQ 2: REFERENCE AND MODIFY EXISTING ELEMENTS WITH SELECTORS
-            // =================================================================
-            // Target Modification 1: Alter layout style rules of an element using getElementById
+            // -----------------------------------------------------------------
+            // PRIOR REQUIREMENT: ELEMENT ARCHITECTURAL SELECTOR SHIFTS
+            // -----------------------------------------------------------------
             const mainAboutHeading = document.getElementById('about-title');
             mainAboutHeading.style.borderLeft = "4px solid #1abc9c";
             mainAboutHeading.style.paddingLeft = "8px";
 
-            // Target Modification 2: Fine-tune presentation variables using querySelector
             const projectSectionHeading = document.querySelector('#projects h2');
             projectSectionHeading.style.letterSpacing = "1.5px";
             projectSectionHeading.style.color = "#2c3e50";
 
-
-            // =================================================================
-            // NEW STEP REQ 3: TIMED CONFIRMATION FOR FORM SUBMISSIONS
-            // =================================================================
+            // -----------------------------------------------------------------
+            // PRIOR REQUIREMENT: TIMED DEFERMENT FORM VALIDATIONS
+            // -----------------------------------------------------------------
             const contactFormElement = document.getElementById('contact-form');
             const formSubmitButton = document.getElementById('submit-btn');
             const statusMessageContainer = document.getElementById('form-status');
 
             formSubmitButton.addEventListener('click', (event) => {
-                // Check if basic HTML validation patterns are filled out correctly first
                 if (contactFormElement.checkValidity()) {
-                    // Halt index refresh patterns and standard page reloads
                     event.preventDefault();
                     
-                    // Pull input fields dynamically to customize response feedback signatures
                     const userInputName = document.getElementById('name').value;
-                    
-                    // Lock input actions to avoid click duplicates while executing loops
                     formSubmitButton.disabled = true;
 
-                    // Display the dynamic status message with a temporary sending state
                     statusMessageContainer.style.display = "block";
                     statusMessageContainer.className = "status-sending";
                     statusMessageContainer.textContent = "⏳ Sending message... please wait.";
 
-                    // Queue the confirmation trigger loop using a setTimeout delay process
                     setTimeout(() => {
-                        // Swap loading text with the final completion message text
                         statusMessageContainer.className = "status-success";
                         statusMessageContainer.textContent = `✔ Message sent successfully! Thank you, ${userInputName}.`;
                         
-                        // Wipe values from field inputs and unlock the submission buttons
                         contactFormElement.reset();
                         formSubmitButton.disabled = false;
-                    }, 2500); // 2.5 second delay provides a fantastic user experience visual
+                    }, 2500); 
                 }
             });
         });

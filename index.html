@@ -74,15 +74,33 @@
         }
         .project-gallery {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 1.5rem;
             margin-top: 1rem;
         }
         .project-card {
             border: 1px solid #ccc;
-            padding: 1rem;
+            padding: 1.2rem;
             text-align: center;
             border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .project-card img {
+            max-width: 60px;
+            height: auto;
+            margin-bottom: 0.8rem;
+        }
+        .project-card a {
+            color: #1abc9c;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+        .project-card a:hover {
+            text-decoration: underline;
         }
         
         /* Featured Content Container Box */
@@ -110,7 +128,7 @@
             color: white;
             border: none;
             cursor: pointer;
-            position: relative; /* Setup positioning element foundation for tooltip alignment */
+            position: relative; 
         }
         button:hover {
             background: #1abc9c;
@@ -145,18 +163,18 @@
             color: white;
         }
 
-        /* NEW CUSTOM WELCOME MODAL OVERLAY STYLES */
+        /* CUSTOM WELCOME MODAL OVERLAY STYLES */
         .modal-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.6); /* Translucent dim background drop */
+            background-color: rgba(0, 0, 0, 0.6); 
             display: flex;
             justify-content: center;
             align-items: center;
-            z-index: 2000; /* Positions window strictly above every layout row asset */
+            z-index: 2000; 
             opacity: 0;
             visibility: hidden;
             transition: opacity 0.3s ease, visibility 0.3s ease;
@@ -196,7 +214,7 @@
             background-color: #c0392b;
         }
 
-        /* NEW BUTTON TOOLTIP LAYOUT DESIGN STYLES */
+        /* BUTTON TOOLTIP LAYOUT DESIGN STYLES */
         .tooltip-wrapper {
             position: relative;
             display: inline-block;
@@ -205,7 +223,7 @@
         }
         .custom-tooltip {
             position: absolute;
-            bottom: 125%; /* Positions box neatly directly floating above buttons layout area */
+            bottom: 125%; 
             left: 50%;
             transform: translateX(-50%);
             background-color: #333;
@@ -217,11 +235,10 @@
             opacity: 0;
             visibility: hidden;
             transition: opacity 0.2s ease;
-            pointer-events: none; /* Stops tooltips from blocking cursor interactions */
+            pointer-events: none; 
             box-shadow: 0 2px 5px rgba(0,0,0,0.2);
             z-index: 100;
         }
-        /* Triangle indicator arrow for custom tooltip */
         .custom-tooltip::after {
             content: "";
             position: absolute;
@@ -301,25 +318,8 @@
         <h2>Projects</h2>
         <p>Here are a few highlights of my development work. Click on any card to view the repository:</p>
         
-        <div class="project-gallery">
-            <div class="project-card">
-                <h3>Address Management App</h3>
-                <p>A PHP-based application featuring complete CRUD functionality and SQL database integration.</p>
-                <a href="https://github.com/yourUsername/address-manager" target="_blank">View Repository &rarr;</a>
-            </div>
-            
-            <div class="project-card">
-                <h3>Responsive Web Portfolio</h3>
-                <p>A clean, responsive professional landing page built utilizing structured HTML5 and CSS3 styling.</p>
-                <a href="https://github.com/yourUsername/responsive-portfolio" target="_blank">View Repository &rarr;</a>
-            </div>
-            
-            <div class="project-card">
-                <h3>Database Schema Design</h3>
-                <p>A relational database project optimized for efficient data mapping and structural integrity.</p>
-                <a href="https://github.com/yourUsername/database-design" target="_blank">View Repository &rarr;</a>
-            </div>
-        </div>
+        <!-- DOM Target: Project cards will be rendered here dynamically via JavaScript -->
+        <div id="project-gallery-container" class="project-gallery"></div>
     </section>
 
     <section id="contact">
@@ -337,7 +337,6 @@
             <label for="message">Message:</label>
             <textarea id="message" name="message" rows="5" placeholder="Write your message here..." required></textarea>
 
-            <!-- Wrap the button inside a tooltip element block shell -->
             <div class="tooltip-wrapper">
                 <span class="custom-tooltip">Click to send your message!</span>
                 <button type="submit" id="submit-btn">Submit</button>
@@ -351,51 +350,89 @@
         document.addEventListener('DOMContentLoaded', () => {
             
             // =================================================================
-            // NEW REQ: CUSTOM MODAL TRIGGERS (REPLACED THE OLD PROMPT ACTION)
+            // REQ 1 & 2: CUSTOM PROJECT OBJECTS, SESSION STORAGE & PARSING
             // =================================================================
-            const welcomeModal = document.getElementById('welcome-modal');
-            const closeModalBtn = document.getElementById('close-modal-btn');
+            // Define initial array of project objects meeting assignment criteria
+            const defaultProjects = [
+                {
+                    title: "Address Management App",
+                    summary: "A PHP-based web application featuring complete CRUD functionality and SQL database integration.",
+                    iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/octicons/8.5.0/download/database.svg",
+                    repoLink: "https://github.com/yourUsername/address-manager"
+                },
+                {
+                    title: "Responsive Web Portfolio",
+                    summary: "A clean, responsive professional landing page built utilizing structured HTML5 and CSS3 styling.",
+                    iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/octicons/8.5.0/download/browser.svg",
+                    repoLink: "https://github.com/yourUsername/responsive-portfolio"
+                },
+                {
+                    title: "Database Schema Design",
+                    summary: "A relational database project optimized for efficient data mapping and structural integrity.",
+                    iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/octicons/8.5.0/download/repo.svg",
+                    repoLink: "https://github.com/yourUsername/database-design"
+                }
+            ];
 
-            // Force visibility configuration tags immediately when document rendering completes
-            welcomeModal.classList.add('active');
+            // Check if project data exists in sessionStorage
+            let storedProjectData = sessionStorage.getItem('portfolioProjects');
 
-            // Set event handler loop to shut down modal drawers upon clicking buttons
-            closeModalBtn.addEventListener('click', () => {
-                welcomeModal.classList.remove('active');
-            });
-
-            // =================================================================
-            // NEW REQ: PERSIST DARK MODE SELECTIONS (LOCALSTORAGE)
-            // =================================================================
-            const themeCheckbox = document.getElementById('dark-mode-toggle');
-            
-            // Step A: Evaluate on loading sequence loops if a previous flag exists in persistent cache layers
-            const savedThemePreference = localStorage.getItem('portfolioDarkMode');
-            
-            if (savedThemePreference === 'enabled') {
-                document.body.classList.add('dark-mode');
-                themeCheckbox.checked = true; // Assures visual input sliders represent active status structures
+            if (!storedProjectData) {
+                // If no data exists, serialize the default array using JSON.stringify() and store it
+                sessionStorage.setItem('portfolioProjects', JSON.stringify(defaultProjects));
+                storedProjectData = sessionStorage.getItem('portfolioProjects');
             }
 
-            // Step B: Set operational handler monitors tracking toggle state mutations
-            themeCheckbox.addEventListener('change', () => {
-                if (themeCheckbox.checked) {
-                    document.body.classList.add('dark-mode');
-                    localStorage.setItem('portfolioDarkMode', 'enabled'); // Write preference flag cache keys
-                } else {
-                    document.body.classList.remove('dark-mode');
-                    localStorage.setItem('portfolioDarkMode', 'disabled');
-                }
+            // Parse the JSON string back into a usable JavaScript array of objects
+            const projectArray = JSON.parse(storedProjectData);
+
+            // =================================================================
+            // REQ 3: DYNAMICALLY RENDER PROJECTS TO THE DOM
+            // =================================================================
+            const projectGalleryContainer = document.getElementById('project-gallery-container');
+
+            // Loop through the parsed array and dynamically build card components
+            projectArray.forEach(project => {
+                // Create card container
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'project-card';
+
+                // Create icon element
+                const iconImg = document.createElement('img');
+                iconImg.src = project.iconUrl;
+                iconImg.alt = `${project.title} Icon`;
+
+                // Create title element
+                const titleHeading = document.createElement('h3');
+                titleHeading.textContent = project.title;
+
+                // Create summary paragraph element
+                const summaryParagraph = document.createElement('p');
+                summaryParagraph.textContent = project.summary;
+
+                // Create link element
+                const repoAnchor = document.createElement('a');
+                repoAnchor.href = project.repoLink;
+                repoAnchor.target = '_blank';
+                repoAnchor.innerHTML = 'View Repository &rarr;';
+
+                // Append all child elements to the card
+                cardDiv.appendChild(iconImg);
+                cardDiv.appendChild(titleHeading);
+                cardDiv.appendChild(summaryParagraph);
+                cardDiv.appendChild(repoAnchor);
+
+                // Append completed card to gallery container
+                projectGalleryContainer.appendChild(cardDiv);
             });
 
             // -----------------------------------------------------------------
-            // PRIOR REQUIREMENT: CONDITIONAL LOGIC (FEATURED CONTENT BLOCKS)
+            // FEATURED CONTENT CONDITIONAL LOGIC (UPDATED FOR DYNAMIC CARDS)
             // -----------------------------------------------------------------
-            const projectCount = document.querySelectorAll('.project-gallery .project-card').length;
             const universityDiv = document.getElementById('university-resources');
             const personalDiv = document.getElementById('personal-projects');
 
-            if (projectCount < 3) {
+            if (projectArray.length < 3) {
                 universityDiv.style.display = "block";
                 personalDiv.style.display = "block";
             } else {
@@ -404,7 +441,40 @@
             }
 
             // -----------------------------------------------------------------
-            // PRIOR REQUIREMENT: SKILLS ELEMENT LOOPING INJECTION
+            // CUSTOM MODAL TRIGGERS
+            // -----------------------------------------------------------------
+            const welcomeModal = document.getElementById('welcome-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+
+            welcomeModal.classList.add('active');
+
+            closeModalBtn.addEventListener('click', () => {
+                welcomeModal.classList.remove('active');
+            });
+
+            // -----------------------------------------------------------------
+            // PERSIST DARK MODE SELECTIONS (LOCALSTORAGE)
+            // -----------------------------------------------------------------
+            const themeCheckbox = document.getElementById('dark-mode-toggle');
+            const savedThemePreference = localStorage.getItem('portfolioDarkMode');
+            
+            if (savedThemePreference === 'enabled') {
+                document.body.classList.add('dark-mode');
+                themeCheckbox.checked = true;
+            }
+
+            themeCheckbox.addEventListener('change', () => {
+                if (themeCheckbox.checked) {
+                    document.body.classList.add('dark-mode');
+                    localStorage.setItem('portfolioDarkMode', 'enabled');
+                } else {
+                    document.body.classList.remove('dark-mode');
+                    localStorage.setItem('portfolioDarkMode', 'disabled');
+                }
+            });
+
+            // -----------------------------------------------------------------
+            // SKILLS ELEMENT LOOPING INJECTION
             // -----------------------------------------------------------------
             const skillsArray = ["HTML", "CSS", "JavaScript", "Linux Administration", "Git & GitHub"];
             const skillsTargetList = document.getElementById('skills-list');
@@ -416,7 +486,7 @@
             });
 
             // -----------------------------------------------------------------
-            // PRIOR REQUIREMENT: DYNAMIC ELEMENT GENERATION (BANNER NOTICE)
+            // DYNAMIC ELEMENT GENERATION (BANNER NOTICE)
             // -----------------------------------------------------------------
             setTimeout(() => {
                 const notificationBar = document.getElementById('notification-banner');
@@ -425,7 +495,7 @@
             }, 2000); 
 
             // -----------------------------------------------------------------
-            // PRIOR REQUIREMENT: ELEMENT ARCHITECTURAL SELECTOR SHIFTS
+            // ELEMENT ARCHITECTURAL SELECTOR SHIFTS
             // -----------------------------------------------------------------
             const mainAboutHeading = document.getElementById('about-title');
             mainAboutHeading.style.borderLeft = "4px solid #1abc9c";
@@ -436,7 +506,7 @@
             projectSectionHeading.style.color = "#2c3e50";
 
             // -----------------------------------------------------------------
-            // PRIOR REQUIREMENT: TIMED DEFERMENT FORM VALIDATIONS
+            // TIMED DEFERMENT FORM VALIDATIONS
             // -----------------------------------------------------------------
             const contactFormElement = document.getElementById('contact-form');
             const formSubmitButton = document.getElementById('submit-btn');
